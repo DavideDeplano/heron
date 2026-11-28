@@ -1,20 +1,16 @@
 """Combine the indicator points into a score and a verdict."""
 
-from email import message_from_string, policy
-
 from heron.features import auth_score, brand_score, keyword_score, link_score, reply_to_score
+from heron.models import ParsedEmail
 
 PHISHING_THRESHOLD = 5
 SUSPICIOUS_THRESHOLD = 3
 
 
-def score_email(raw):
-    """Sum the points of every indicator for one raw message."""
-    msg = message_from_string(raw, policy=policy.default)
-    frm = str(msg.get("From", ""))
-    reply_to = str(msg.get("Reply-To", ""))
-    return (keyword_score(raw) + link_score(raw) + brand_score(frm)
-            + auth_score(raw) + reply_to_score(frm, reply_to))
+def score_email(email: ParsedEmail) -> int:
+    """Sum the points of every indicator for one parsed message."""
+    return (keyword_score(email) + link_score(email) + brand_score(email)
+            + auth_score(email) + reply_to_score(email))
 
 
 def verdict_for(score):
