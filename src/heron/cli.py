@@ -101,12 +101,15 @@ def report(verdicts):
         out.write(str(verdicts))
     print("flagged:", [v[0] for v in verdicts if v[1] == "PHISHING"])
 
-if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        print("usage: python triage.py <folder-with-eml-files>", file=sys.stderr)
-        sys.exit(2)
+def main(argv: list[str] | None = None) -> int:
+    """Run the triage on the folder given on the command line; return the exit code."""
+    args = sys.argv[1:] if argv is None else argv
+    if len(args) != 1:
+        print("usage: python -m heron <folder-with-eml-files>", file=sys.stderr)
+        return 2
     try:
-        report(check_mail(sys.argv[1]))
+        report(check_mail(args[0]))
     except FileNotFoundError:
-        print("error: no such folder:", sys.argv[1], file=sys.stderr)
-        sys.exit(2)
+        print("error: no such folder:", args[0], file=sys.stderr)
+        return 2
+    return 0
