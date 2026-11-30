@@ -3,6 +3,7 @@
 import os
 import sys
 
+from heron.models import Verdict
 from heron.parser import parse_eml
 from heron.scorer import triage
 
@@ -25,7 +26,7 @@ def report(verdicts):
         print(" ", v[0], "->", v[1], "(score", str(v[2]) + ")")
     with open("results.txt", "w", encoding="utf-8") as out:
         out.write(str(verdicts))
-    print("flagged:", [v[0] for v in verdicts if v[1] == "PHISHING"])
+    print("flagged:", [v[0] for v in verdicts if v[1] == Verdict.PHISHING])
 
 def main(argv: list[str] | None = None) -> int:
     """Run the triage on the folder given on the command line; return the exit code."""
